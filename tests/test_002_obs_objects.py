@@ -214,6 +214,57 @@ def test_interpolate_obscollection():
     oc.interpolate(xy)
 
 
+def test_interpolate_kernel_selection():
+    from scipy.interpolate import RBFInterpolator
+
+    from hydropandas import util
+
+    obsloc = pd.DataFrame(
+        {"x": [0.0, 10.0, 0.0, 10.0, 5.0], "y": [0.0, 0.0, 10.0, 10.0, 5.0]},
+        index=["s1", "s2", "s3", "s4", "s5"],
+    )
+    obsdf = pd.DataFrame(
+        {
+            "s1": [1.0, 1.0],
+            "s2": [2.0, 2.0],
+            "s3": [np.nan, 4.0],
+            "s4": [np.nan, 8.0],
+            "s5": [np.nan, 16.0],
+        },
+        index=pd.date_range("2020-01-01", periods=2),
+    )
+    xy = [[2.5, 2.5]]
+
+    # First timestep falls back to kernel2; second timestep should still use kernel
+    res = util.interpolate(
+        xy, obsdf, obsloc, kernel="thin_plate_spline", kernel2="linear"
+    )
+    expected_t0 = RBFInterpolator(
+        obsloc.iloc[:2].to_numpy(), obsdf.iloc[0, :2].to_numpy(), kernel="linear"
+    )(xy)[0]
+    expected_t1 = RBFInterpolator(
+        obsloc.to_numpy(), obsdf.iloc[1].to_numpy(), kernel="thin_plate_spline"
+    )(xy)[0]
+    assert np.isclose(res.iloc[0, 0], expected_t0)
+    assert np.isclose(res.iloc[1, 0], expected_t1)
+
+    # Non-spline kernel with more timesteps than stations should not fall back
+    obsdf_gauss = pd.DataFrame(
+        {col: [val] * 10 for col, val in zip(obsloc.index, [1.0, 2.0, 4.0, 8.0, 16.0])},
+        index=pd.date_range("2020-01-01", periods=10),
+    )
+    res_gauss = util.interpolate(
+        xy, obsdf_gauss, obsloc, kernel="gaussian", kernel2="linear", epsilon=0.1
+    )
+    expected_gauss = RBFInterpolator(
+        obsloc.to_numpy(),
+        obsdf_gauss.iloc[0].to_numpy(),
+        kernel="gaussian",
+        epsilon=0.1,
+    )(xy)[0]
+    assert np.allclose(res_gauss.iloc[:, 0], expected_gauss)
+
+
 def test_get_obs():
     oc = _obscollection_from_list()
 
