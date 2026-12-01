@@ -386,7 +386,7 @@ def interpolate(
     elif kernel == "quintic":
         min_val = 6
     else:
-        min_val = len(obsdf.index)
+        min_val = 1
 
     fill_df = (
         pd.DataFrame(
@@ -403,12 +403,11 @@ def interpolate(
         # get stations for this date
         coor = obsloc.loc[val.index]
 
-        if len(val) < min_val:
-            kernel = kernel2
+        use_kernel = kernel2 if len(val) < min_val else kernel
 
         # create an scipy interpolator
         rbf = RBFInterpolator(
-            coor.to_numpy(), val.to_numpy(), epsilon=epsilon, kernel=kernel
+            coor.to_numpy(), val.to_numpy(), epsilon=epsilon, kernel=use_kernel
         )
 
         val_rbf = rbf(xy)
