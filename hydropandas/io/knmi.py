@@ -321,7 +321,7 @@ def get_timeseries_from_file(
 
 
 def _get_default_settings(settings=None) -> dict[str, Any]:
-    """adds the default settings to a dictinary with settings. If settings
+    """adds the default settings to a dictionary with settings. If settings
     is None all the settings are default. If there are already settings given
     only the non-existing settings are added with their default value.
 
@@ -714,7 +714,7 @@ def fill_missing_measurements(
     settings : dict
         settings for obtaining data.
     stn_name : str, optional
-        station name. If None the name is obtained form te stn number. The
+        station name. If None the name is obtained from the stn number. The
         default is None.
 
     Returns
@@ -1013,7 +1013,7 @@ def download_knmi_data(
     settings : dict
         settings for obtaining data
     stn_name : str, optional
-        station name. If None the name is obtained form te stn number. The
+        station name. If None the name is obtained from the stn number. The
         default is None.
 
     Raises
@@ -2229,7 +2229,7 @@ def get_evaporation(
         if not settings["use_api"]:
             raise NotImplementedError(
                 "cannot use hargreaves without the api because hargreaves needs "
-                "the lattitude"
+                "the latitude"
             )
         d = {}
         mvs = ["TG", "TN", "TX"]
@@ -2258,7 +2258,7 @@ def get_evaporation(
         if not settings["use_api"]:
             raise NotImplementedError(
                 "cannot use penman without the api because penman needs the "
-                "lattitude and height of the meteo station"
+                "latitude and height of the meteo station"
             )
         d = {}
         mvs = ["TG", "TN", "TX", "Q", "FG", "UG"]

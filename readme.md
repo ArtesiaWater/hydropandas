@@ -79,7 +79,7 @@ typing `pip install -e .[full]` from the module root directory.
 
 The HydroPandas package allows users to store a timeseries and metadata in a
 single object (Obs class). Or store a collection of timeseries with metadata
-in a single object (ObsCollection class). Both inheret from a pandas DataFrame
+in a single object (ObsCollection class). Both inherit from a pandas DataFrame
 and are extended with custom methods and attributes related to hydrological timeseries.
 
 ### The Obs class
@@ -103,7 +103,7 @@ Each Obs object also contains specific methods to read data from specific source
 
 The ObsCollection class hold the data for a collection of Obs classes, e.g. 
 10 timeseries of the groundwater level in a certain area. The
-ObsCollection is essentialy a pandas DataFrame in which each timeseries is stored
+ObsCollection is essentially a pandas DataFrame in which each timeseries is stored
 in a different row. Each row contains metadata (e.g. latitude and longitude
 of the observation point) and the Obs object that holds the
 measurements. It's recommended to use one ObsCollection per observation type — for 

@@ -16,7 +16,7 @@ def test_read_ghcn_extent_prcp_rd():
     )
     assert isinstance(oc, hpd.ObsCollection)
 
-    # test if data from the knmi resturns the same stations and data
+    # test if data from the knmi returns the same stations and data
     oc_knmi = hpd.read_knmi(
         xy=list(zip(oc.x, oc.y)), meteo_vars=("RD",), starts="2020", ends="2021"
     )

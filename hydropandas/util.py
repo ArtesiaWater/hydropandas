@@ -322,7 +322,7 @@ def oc_to_df(oc, col: str | None = None) -> pd.DataFrame:
     oc : hydropandas ObsCollection
         observation collection
     col : Optional[str], optional
-        Name of a column in hte observation collection, by default None
+        Name of a column in the observation collection, by default None
 
     Returns
     -------
@@ -362,7 +362,7 @@ def interpolate(
         Dataframe containing the observation locations coordinates
         with observation locations as index and columns ["x", "y"]
     kernel : str, optional
-        Type of radial basis funtion, by default thin_plate_spline.
+        Type of radial basis function, by default thin_plate_spline.
         Other options are linear, gaussian, inverse_quadratic,
         multiquadric, inverse_multiquadric, cubic or quintic.
     kernel2 : str, optional

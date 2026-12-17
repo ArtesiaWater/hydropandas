@@ -384,7 +384,7 @@ def measurements_from_gld(
         if True rows with a duplicate time stamp are removed keeping only the
         first row. The default is True.
     add_registration_history : bool, optional
-        if True the registration history is added to the metadata. The defualt
+        if True the registration history is added to the metadata. The default
         is True.
 
     Raises

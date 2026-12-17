@@ -382,7 +382,7 @@ class GwObsAccessor:
         else:
             self._obj["tube_nr"] = np.nan
 
-        # apply tube numbers to tubes that are close to eachother
+        # apply tube numbers to tubes that are close to each other
         for name in self._obj.index:
             if np.isnan(self._obj.loc[name, "tube_nr"]):
                 x = self._obj.loc[name, xcol]
@@ -466,7 +466,7 @@ class GwObsAccessor:
             self._obj["tube_nr"] = np.nan
             self._obj["location"] = np.nan
 
-        # apply tube numbers to tubes that are close to eachother
+        # apply tube numbers to tubes that are close to each other
         for name in self._obj.index:
             if np.isnan(self._obj.loc[name, "tube_nr"]):
                 x = self._obj.loc[name, xcol]

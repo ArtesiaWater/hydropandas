@@ -389,8 +389,8 @@ class CollectionPlots:
             Plots observation. Default is True
 
         TODO:
-            - speficy colors via extra column in ObsCollection
-            - addtional visual checks:
+            - specify colors via extra column in ObsCollection
+            - additional visual checks:
                 maximum observation is close to or above ground level,
                 maximum observation is close to or above tube top
                 minimum observation is close to or below tube bottom (sand trap)
@@ -495,7 +495,7 @@ class CollectionPlots:
                 plot_color = p[0].get_color()
 
                 if check_obs_close_to_screen_bottom:
-                    # add horizonal line to plot when minimum observation in first plot
+                    # add horizontal line to plot when minimum observation in first plot
                     # column is close to bottom of screen
                     offset = 0.1
                     if GroundwaterObs in otypes and self._obj.loc[
@@ -554,7 +554,7 @@ class CollectionPlots:
                     )
 
             if plot_obs:
-                # PART 3: fancy section plot with bandwith of observations
+                # PART 3: fancy section plot with bandwidth of observations
                 ax_section.scatter(
                     plot_x[counter],
                     plot_df.quantile(q=0.95),
