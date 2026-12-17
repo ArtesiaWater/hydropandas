@@ -140,21 +140,21 @@ def _read_dino_groundwater_metadata(f, line):
 
 def _read_dino_groundwater_measurements(f, line):
     line = line.strip()
-    titel = line.split(",")
-    while "" in titel:
-        titel.remove("")
+    title = line.split(",")
+    while "" in title:
+        title.remove("")
 
     if line != "":
         # Validate if titles are valid names
         validator = np.lib._iotools.NameValidator()
-        titel = [s.lower() for s in validator(titel)]
-        usecols = range(len(titel))
+        title = [s.lower() for s in validator(title)]
+        usecols = range(len(title))
 
         try:
             measurements = pd.read_csv(
                 f,
                 header=None,
-                names=titel,
+                names=title,
                 parse_dates=["peildatum"],
                 index_col="peildatum",
                 dayfirst=True,
@@ -426,21 +426,21 @@ def _read_artdino_groundwater_metadata(f, line):
 
 def _read_artdino_groundwater_measurements(f, line):
     line = line.strip()
-    titel = line.split(",")
-    while "" in titel:
-        titel.remove("")
+    title = line.split(",")
+    while "" in title:
+        title.remove("")
 
     if line != "":
         # Validate if titles are valid names
         validator = np.lib._iotools.NameValidator()
-        titel = [s.lower() for s in validator(titel)]
-        usecols = range(len(titel))
+        title = [s.lower() for s in validator(title)]
+        usecols = range(len(title))
 
         try:
             measurements = pd.read_csv(
                 f,
                 header=None,
-                names=titel,
+                names=title,
                 parse_dates=["peil_datum_tijd"],
                 index_col="peil_datum_tijd",
                 dayfirst=True,
@@ -643,18 +643,18 @@ def _read_dino_waterlvl_measurements(f, line):
     measurements : pd.DataFrame
     """
 
-    titel = line.strip().split(",")
-    while "" in titel:
-        titel.remove("")
+    title = line.strip().split(",")
+    while "" in title:
+        title.remove("")
 
     validator = np.lib._iotools.NameValidator()
-    titel = [i.lower() for i in validator(titel)]
-    usecols = range(len(titel))
+    title = [i.lower() for i in validator(title)]
+    usecols = range(len(title))
 
     measurements = pd.read_csv(
         f,
         header=None,
-        names=titel,
+        names=title,
         parse_dates=["peildatum"],
         index_col="peildatum",
         dayfirst=True,
@@ -784,7 +784,7 @@ def read_dino_dir(
             fnames = [x for x in zfile.namelist() if f"{subdir}/" in x]
             if suffix:
                 if "0" in suffix:
-                    raise ValueError(f"Cant read dino files with _{suffix}")
+                    raise ValueError(f"Can't read dino files with _{suffix}")
                 fnames = [x for x in fnames if suffix in x]
             if len(fnames) == 0:
                 raise FileNotFoundError(
@@ -799,7 +799,7 @@ def read_dino_dir(
         subpath = path / subdir
         if suffix:
             if "0" in suffix:
-                raise ValueError(f"Cant read dino files with _{suffix}")
+                raise ValueError(f"Can't read dino files with _{suffix}")
             elif "*" not in suffix:
                 suffix = f"*{suffix}"
             files = list(subpath.glob(suffix))

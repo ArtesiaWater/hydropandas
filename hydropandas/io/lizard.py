@@ -411,9 +411,9 @@ def get_timeseries_uuid(
     uuid : str
         Universally Unique Identifier of the tube and type of time series.
     tmin : str YYYY-m-d
-        start of the observations, by default the entire serie is returned
+        start of the observations, by default the entire series is returned
     tmax : str YYYY-m-d
-        end of the observations, by default the entire serie is returned
+        end of the observations, by default the entire series is returned
     page_size : int, optional
         Query parameter which can extend the response size. The default is 100000.
     nr_threads : int, optional
@@ -759,9 +759,9 @@ def get_lizard_groundwater(
         select specific tube top
         Default selects tube_nr = 1
     tmin : str YYYY-m-d, optional
-        start of the observations, by default the entire serie is returned
+        start of the observations, by default the entire series is returned
     tmax : str YYYY-m-d, optional
-        end of the observations, by default the entire serie is returned
+        end of the observations, by default the entire series is returned
     type_timeseries : str, optional (deprecated)
         Old keyword, use which_timeseries instead.
     which_timeseries : tuple of str, optional
@@ -851,9 +851,9 @@ def get_obs_list_from_codes(
         list of tube numbers of the monitoring wells that should be selected.
         By default 'all' available tubes are selected.
     tmin : str YYYY-m-d, optional
-        start of the observations, by default the entire serie is returned
+        start of the observations, by default the entire series is returned
     tmax : str YYYY-m-d, optional
-        end of the observations, by default the entire serie is returned
+        end of the observations, by default the entire series is returned
     type_timeseries : str, optional (deprecated)
         Old keyword, use which_timeseries instead.
     which_timeseries : tuple of str, optional

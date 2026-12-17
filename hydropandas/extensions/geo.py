@@ -21,12 +21,12 @@ class GeoAccessor:
         ycol : str, optional
             column name with y values
         buffer : int or float, optional
-            add a buffer around the bouding box from the observations
+            add a buffer around the bounding box from the observations
 
         Returns
         -------
         xmin, ymin, xmax, ymax
-            coordinates of bouding box
+            coordinates of bounding box
         """
 
         xmin = self._obj[xcol].min() - buffer
@@ -46,12 +46,12 @@ class GeoAccessor:
         ycol : str, optional
             column name with y values
         buffer : int or float, optional
-            add a buffer around the bouding box from the observations
+            add a buffer around the bounding box from the observations
 
         Returns
         -------
         xmin, xmax, ymin, ymax
-            coordinates of bouding box
+            coordinates of bounding box
         """
 
         xmin = self._obj[xcol].min() - buffer
@@ -99,7 +99,7 @@ class GeoAccessor:
             )
 
     def get_lat_lon(self, in_epsg="epsg:28992", out_epsg="epsg:4326"):
-        """get lattitude and longitude from x and y attributes.
+        """get latitude and longitude from x and y attributes.
 
         .. deprecated:: 0.20.0
         `get_lat_lon` will be removed in hydropandas 1.0.0, use `to_crs(4326)` to convert
@@ -220,7 +220,7 @@ class GeoAccessor:
             Options are:
                 'error' -> raise a ValueError
                 'keep_all' -> return the indices of multiple geometries as a
-                string seperated by a comma
+                string separated by a comma
                 'keep_first' -> return the index of the first geometry
 
         Returns
@@ -287,7 +287,7 @@ class GeoAccessor:
             Options are:
                 'error' -> raise a ValueError
                 'keep_all' -> return the indices of multiple lines as a
-                string seperated by a comma
+                string separated by a comma
                 'keep_first' -> return the index of the first line
 
         Returns
@@ -322,7 +322,7 @@ class GeoAccessor:
             Options are:
                 'error' -> raise a ValueError
                 'keep_all' -> return the indices of multiple polygons as a
-                string seperated by a comma
+                string separated by a comma
                 'keep_first' -> return the index of the first polygon
 
         Returns
@@ -428,7 +428,7 @@ class GeoAccessorObs:
         self._obj = obs
 
     def get_lat_lon(self, in_epsg="epsg:28992", out_epsg="epsg:4326"):
-        """get lattitude and longitude from x and y attributes.
+        """get latitude and longitude from x and y attributes.
 
         .. deprecated:: 0.20.0
         `get_lat_lon` will be removed in hydropandas 1.0.0, use `to_crs(4326)` to convert
@@ -443,7 +443,7 @@ class GeoAccessorObs:
 
         Returns
         -------
-        lon, lat : longitude and lattitude of x, y coordinates
+        lon, lat : longitude and latitude of x, y coordinates
         """
         warnings.warn(
             "the function 'get_lat_lon' is deprecated and will eventually be "

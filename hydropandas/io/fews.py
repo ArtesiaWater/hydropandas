@@ -738,7 +738,7 @@ def get_fews_pid(name: str) -> dict[str, Obs]:
     Returns
     -------
     Dict[str, Obs]
-        Dictonary with ParameterId and the resulting Observation Class
+        Dictionary with ParameterId and the resulting Observation Class
     """
     from ..data.fews_parameterid import pid
 

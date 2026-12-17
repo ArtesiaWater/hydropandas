@@ -189,7 +189,7 @@ class StatsAccessor:
             the column of the obs dataframe to get measurements from. The
             first numeric column is used if col is None, by default None.
         stat : str, optional
-            type of statistics, all statisics from df.describe() are available
+            type of statistics, all statistics from df.describe() are available
         winter_months : tuple of int, optional
             month number of winter months
         summer_months : tuple of int, optional
@@ -313,7 +313,7 @@ class StatsAccessorObs:
             the column of the obs dataframe to get measurements from. The
             first numeric column is used if col is None, by default None.
         stat : str, optional
-            type of statistics, all statisics from df.describe() are available
+            type of statistics, all statistics from df.describe() are available
         winter_months : tuple of int, optional
             month number of winter months
         summer_months : tuple of int, optional

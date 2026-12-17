@@ -2011,7 +2011,7 @@ class ObsCollection(pd.DataFrame):
         Parameters
         ----------
         extent : list, shapefile path or None
-            get groundwater monitoring wells wihtin this extent [xmin, xmax, ymin, ymax]
+            get groundwater monitoring wells within this extent [xmin, xmax, ymin, ymax]
             or within a predefined Polygon from a shapefile
         codes : lst of str or None
             codes of the monitoring wells
@@ -2019,9 +2019,9 @@ class ObsCollection(pd.DataFrame):
             list of tube numbers of the monitoring wells that should be selected.
             By default 'all' available tubes are selected.
         tmin : str YYYY-m-d, optional
-            start of the observations, by default the entire serie is returned
+            start of the observations, by default the entire series is returned
         tmax : Ttr YYYY-m-d, optional
-            end of the observations, by default the entire serie is returned
+            end of the observations, by default the entire series is returned
         type_timeseries : str, optional (deprecated)
             Old keyword, use which_timeseries instead.
         which_timeseries : tuple of str, optional
@@ -3443,7 +3443,7 @@ class ObsCollection(pd.DataFrame):
             condition = selected_obs[key] == item
             selected_obs = selected_obs.loc[condition]
 
-        # return an Obs objet
+        # return an Obs object
         if len(selected_obs) == 1:
             return selected_obs["obs"].values[0]
         elif len(selected_obs) == 0:
@@ -3800,7 +3800,7 @@ class ObsCollection(pd.DataFrame):
 
         # change dtypes that are not accepted for shapefiles
         for colname, coltype in gdf.dtypes.items():
-            # ommit geometry dtype
+            # omit geometry dtype
             if isinstance(coltype, GeometryDtype):
                 pass
             # cast boolean columns to int
@@ -3894,7 +3894,7 @@ class ObsCollection(pd.DataFrame):
         xy : List[List[float]]
             xy coordinates of locations of interest e.g. [[10,25], [5,25]]
         kernel : str, optional
-            Type of radial basis funtion, by default thin_plate_spline.
+            Type of radial basis function, by default thin_plate_spline.
             Other options are linear, gaussian, inverse_quadratic,
             multiquadric, inverse_multiquadric, cubic or quintic.
         kernel2 : str, optional

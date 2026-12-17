@@ -49,7 +49,7 @@ def get_obs_list_from_extent(
     parameter_code :  str or list of str, optional
         select only measurement with this parameter_code, e.g. 'Cl', default is None
     proces_type : str or list of str, optional
-        select only measurement with this proces type, e.g. 'meting', default is None
+        select only measurement with this process type, e.g. 'meting', default is None
     tmin : str or None, optional
         start time of observations. The default is None.
     tmax : str or None, optional
@@ -152,7 +152,7 @@ def get_waterinfo_obs(
     parameter_code : str or list of str, optional
         code(s) of the parameter, e.g. 'Cl', default is None
     proces_type : str or list of str, optional
-        code(s) of the proces type, e.g. 'meting', default is None
+        code(s) of the process type, e.g. 'meting', default is None
     tmin : pd.Timestamp, optional
         start date of the measurements, default is None
     tmax : pd.Timestamp, optional
@@ -237,7 +237,7 @@ def _select_location(
     parameter_code : str or list of str
         code(s) of the parameter, e.g. 'Cl'
     proces_type : str or list of str
-        code(s) of the proces type, e.g. 'meting'
+        code(s) of the process type, e.g. 'meting'
 
     Returns
     -------
@@ -307,7 +307,7 @@ def get_measurements_ddlpy(
     parameter_code : str or list of str, optional
         code(s) of the parameter
     proces_type : str or list of str, optional
-        code(s) of the proces type, e.g. 'meting'
+        code(s) of the process type, e.g. 'meting'
     tmin : pd.Timestamp, optional
         start date of the measurements, default is 2025-01-01
     tmax : pd.Timestamp, optional
@@ -361,7 +361,7 @@ def get_measurements_ddlpy(
                 df = ddlpy.measurements(selected, start_date=tmin, end_date=tmax)
             else:
                 logger.info(
-                    "Multiple observation points match critera, select first one with measurements"
+                    "Multiple observation points match criteria, select first one with measurements"
                 )
                 for _, row in selected.iterrows():
                     df = ddlpy.measurements(row, start_date=tmin, end_date=tmax)

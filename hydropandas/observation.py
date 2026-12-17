@@ -1071,9 +1071,9 @@ class GroundwaterObs(Obs):
             select specific tube top
             Default selects tube_nr = 1
         tmin : str YYYY-m-d, optional
-            start of the observations, by default the entire serie is returned
+            start of the observations, by default the entire series is returned
         tmax : str YYYY-m-d, optional
-            end of the observations, by default the entire serie is returned
+            end of the observations, by default the entire series is returned
         type_timeseries : str, optional (deprecated)
             Old keyword, use which_timeseries instead.
         which_timeseries : tuple of str, optional
@@ -1895,7 +1895,7 @@ class MeteoObs(Obs):
             wow meteo variable
         stn : Optional[int, str], optional
             station name
-        xy : Optinal[List[float]], optinial
+        xy : Optional[List[float]], optinial
             longitude latitude of location [lon, lat] eg: [4.85, 51.95]
         start : Optional[pd.Timestamp], optional
             start date of observations, by default None
@@ -2157,7 +2157,7 @@ class PrecipitationObs(MeteoObs):
         ----------
         stn : Optional[int, str], optional
             station name
-        xy : Optinal[List[float]], optinial
+        xy : Optional[List[float]], optinial
             longitude latitude of location [lon, lat] eg: [4.85, 51.95]
         start : Optional[pd.Timestamp], optional
             start date of observations, by default None

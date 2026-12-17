@@ -21,7 +21,7 @@ def get_tube_nrs_from_xml(tree, ns):
     ----------
     tree : xml.etree.ElementTree.ElementTree
         The XML input.
-    ns : dictonary
+    ns : dictionary
         Namespaces in XML input
 
     Returns
@@ -142,7 +142,7 @@ def get_metadata_from_gmw(path_xml, tube_nr, full_meta=False):
         except ValueError:
             print(f"invalid path_xml {path_xml}")
 
-    # open meta dictonary
+    # open meta dictionary
     meta = {
         "filename": path_xml.name,
         "tube_nr": tube_nr,
@@ -171,7 +171,7 @@ def get_metadata_from_gmw(path_xml, tube_nr, full_meta=False):
     if tree.find("brocommon:requestReference", ns) is not None:
         name = tree.find("brocommon:requestReference", ns).text
     else:
-        name = path_xml.stem  # filname without extention
+        name = path_xml.stem  # filename without extension
     meta["name"] = f"{name}-{tube_nr}"
     meta["location"] = name
 
@@ -336,7 +336,7 @@ def get_metadata_from_gmw(path_xml, tube_nr, full_meta=False):
     if tube_top_unit != "m":
         logger.info(f"tube_top unit is unexpected {tube_top_unit}, m expected")
 
-    # some lenghts to calculate screen levels
+    # some lengths to calculate screen levels
     screenLength_xml = tube.find("isgmw:screen//isgmw:screenLength", ns)
     screenLength = float(screenLength_xml.text)
     if full_meta:
