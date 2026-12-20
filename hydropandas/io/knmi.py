@@ -1330,13 +1330,15 @@ def _transform_variables(
     variables = variables.copy()
     df = df.copy()
     add_m_unit = False
-    for key, value in variables.items():
+    for key, value in list(variables.items()):
         # test if key existst in data
         if key not in df.columns:
             if key in ["YYYYMMDD", "HH"]:
                 pass
-            elif key == "T10N":
+            elif key == "T10N" and "T10" in df.columns:
                 variables.pop(key)
+                if "T10" in variables:
+                    continue
                 key = "T10"
             else:
                 raise KeyError(key + " does not exist in data")
@@ -1719,8 +1721,13 @@ def interpret_knmi_file(
             else -1
         )
         iend = len(mdf) if iend == -1 else iend + 1
-        icol = mdf.columns.get_indexer([meteo_var])
+        col = meteo_var
+        if meteo_var == "T10N" and "T10N" not in mdf.columns and "T10" in mdf.columns:
+            col = "T10"
+        icol = mdf.columns.get_indexer([col])
         meteo_df = mdf.iloc[istart:iend, icol].dropna()
+        if col != meteo_var:
+            meteo_df = meteo_df.rename(columns={col: meteo_var})
 
         if not meteo_df.empty:
             return meteo_df, variables
