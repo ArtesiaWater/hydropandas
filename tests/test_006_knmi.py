@@ -3,6 +3,7 @@ import logging
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 import hydropandas as hpd
 from hydropandas.io import knmi
@@ -696,3 +697,92 @@ def test_station_967_precipitation_api_edge_case(caplog):
         for record in caplog.records
         if record.levelname == "WARNING"
     ), "Expected reference to GitHub issue #103 in warning message"
+
+
+def test_transform_variables_t10n_maps_to_t10():
+    df = pd.DataFrame(
+        {"T10": [120.0, 150.0]},
+        index=pd.date_range("2020-01-01", periods=2, freq="h"),
+    )
+    variables = {"T10N": "Minimum temperatuur (in 0.1 graden Celsius)"}
+
+    out_df, out_vars = knmi._transform_variables(df, variables)
+
+    assert "T10N" not in out_vars
+    assert out_vars["T10"] == "Minimum temperatuur (in graden Celsius)"
+    assert out_df["T10"].tolist() == [12.0, 15.0]
+    assert "T10N" in variables
+
+
+def test_transform_variables_t10n_and_t10_aliases_convert_once():
+    df = pd.DataFrame(
+        {"T10": [20.0, 30.0]},
+        index=pd.date_range("2020-01-01", periods=2, freq="h"),
+    )
+    for variables in (
+        {
+            "T10N": "Minimum temperatuur (in 0.1 graden Celsius)",
+            "T10": "Temperatuur (in 0.1 graden Celsius)",
+        },
+        {
+            "T10": "Temperatuur (in 0.1 graden Celsius)",
+            "T10N": "Minimum temperatuur (in 0.1 graden Celsius)",
+        },
+    ):
+        out_df, out_vars = knmi._transform_variables(df, variables)
+
+        assert "T10N" not in out_vars
+        assert out_vars["T10"] == "Temperatuur (in graden Celsius)"
+        assert out_df["T10"].tolist() == [2.0, 3.0]
+
+
+def test_transform_variables_t10n_precedence_over_t10():
+    df = pd.DataFrame(
+        {"T10N": [120.0, 150.0], "T10": [200.0, 250.0]},
+        index=pd.date_range("2020-01-01", periods=2, freq="h"),
+    )
+    variables = {"T10N": "Minimum temperatuur (in 0.1 graden Celsius)"}
+
+    out_df, out_vars = knmi._transform_variables(df, variables)
+
+    assert out_vars["T10N"] == "Minimum temperatuur (in graden Celsius)"
+    assert "T10" not in out_vars
+    assert out_df["T10N"].tolist() == [12.0, 15.0]
+    assert out_df["T10"].tolist() == [200.0, 250.0]
+
+
+def test_transform_variables_t10n_missing_raises_keyerror():
+    df = pd.DataFrame(
+        {"RH": [10.0, 20.0]},
+        index=pd.date_range("2020-01-01", periods=2, freq="h"),
+    )
+    variables = {"T10N": "Minimum temperatuur"}
+
+    with pytest.raises(KeyError, match="T10N does not exist in data"):
+        knmi._transform_variables(df, variables)
+
+
+def test_interpret_knmi_file_t10n_selects_t10_column():
+    df = pd.DataFrame(
+        {
+            "STN": [260, 260],
+            "EV24": [999.0, 888.0],
+            "T10": [120.0, 150.0],
+            "RH": [50.0, 60.0],
+        },
+        index=pd.date_range("2020-01-01", periods=2, freq="D"),
+    )
+    meta = {"T10N": "Minimum temperatuur (in 0.1 graden Celsius)"}
+
+    meteo_df, out_vars = knmi.interpret_knmi_file(
+        df,
+        meta=meta,
+        meteo_var="T10N",
+        add_day=False,
+        add_hour=False,
+    )
+
+    assert list(meteo_df.columns) == ["T10N"]
+    assert meteo_df["T10N"].tolist() == [12.0, 15.0]
+    assert "T10N" not in out_vars
+    assert out_vars["T10"] == "Minimum temperatuur (in graden Celsius)"
