@@ -156,8 +156,12 @@ def get_knmi_obs(
             end=end,
         )
     elif xy is not None:
+        if np.size(xy) == 2:
+            location = f"coordinates {tuple(np.ravel(xy).tolist())}"
+        else:
+            location = f"{np.size(xy) // 2} pairs of coordinates"
         logger.info(
-            f"get KNMI data from station nearest to coordinates {xy} and meteo"
+            f"get KNMI data from station nearest to {location} and meteo "
             f"variable {meteo_var}"
         )
         stns = get_n_nearest_stations_xy(
