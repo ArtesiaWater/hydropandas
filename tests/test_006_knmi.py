@@ -2,7 +2,9 @@
 import logging
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
+import pytest
 
 import hydropandas as hpd
 from hydropandas.io import knmi
@@ -232,6 +234,27 @@ def test_xy():
         end=pd.Timestamp("1952-1-1"),
         fill_missing_obs=True,
     )
+
+
+@pytest.mark.parametrize(
+    "xy, location",
+    [
+        ((150000, 330000), "coordinates (150000, 330000)"),
+        (tuple(np.array([150000.0, 330000.0])), "coordinates (150000.0, 330000.0)"),
+        ([[104150.0, 510150.0], [104550.0, 510550.0]], "2 pairs of coordinates"),
+    ],
+)
+def test_xy_log_message(xy, location, monkeypatch, caplog):
+    # no download needed to check the log message
+    monkeypatch.setattr(knmi, "get_n_nearest_stations_xy", lambda **kwargs: [976])
+    monkeypatch.setattr(knmi, "get_timeseries_stn", lambda **kwargs: (None, {}))
+
+    with caplog.at_level(logging.INFO, logger="hydropandas.io.knmi"):
+        knmi.get_knmi_obs(xy=xy, meteo_var="RD")
+
+    assert caplog.messages == [
+        f"get KNMI data from station nearest to {location} and meteo variable RD"
+    ]
 
 
 def test_calculate_evaporation():
