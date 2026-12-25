@@ -25,7 +25,7 @@ class StatsAccessor:
 
     @property
     def obs_periods(self):
-        return self._obj.dates_last_obs - self._obj.dates_first_obs
+        return self.dates_last_obs - self.dates_first_obs
 
     def obs_per_year(self, col=None):
         pblist = {o.name: o.stats.obs_per_year(col=col) for o in self._obj.obs}

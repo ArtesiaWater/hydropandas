@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 import test_001_to_from as ttf
 
-from hydropandas import GroundwaterObs
+from hydropandas import GroundwaterObs, ObsCollection
 
 
 def test_within_extent():
@@ -58,6 +58,16 @@ def test_obscollection_get_min():
 def test_obscollection_get_max():
     gw = ttf.obscollection_dinozip_gw_keep_all_obs()
     gw.stats.get_max()
+
+
+def test_obscollection_obs_periods():
+    index = pd.date_range("2020-01-01", periods=5, freq="D")
+    o1 = GroundwaterObs(pd.Series(index=index, data=1.0), name="a", x=0, y=0)
+    o2 = GroundwaterObs(pd.Series(index=index[:3], data=1.0), name="b", x=1, y=1)
+    oc = ObsCollection([o1, o2])
+    periods = oc.stats.obs_periods
+    assert periods["a"] == pd.Timedelta(days=4)
+    assert periods["b"] == pd.Timedelta(days=2)
 
 
 def test_obs_consecutive_obs_months(series_consecutive_months):
