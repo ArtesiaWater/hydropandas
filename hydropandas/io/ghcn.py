@@ -14,14 +14,16 @@ logger = logging.getLogger(__name__)
 GHCN_STATIONS_URL = "https://www1.ncdc.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt"
 GHCN_DAILY_URL = "https://www1.ncdc.noaa.gov/pub/data/ghcn/daily/all/{station_id}.dly"
 
-# GHCN daily depth-like elements are reported in 0.1 mm. Convert to m.
+# Factors to convert GHCN daily depth-like elements to m. Snowfall and snow depth are
+# reported in mm, the others in 0.1 mm, see section III of
+# https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt
 _DEPTH_ELEMENTS_TO_M = {
-    "PRCP",
-    "SNOW",
-    "SNWD",
-    "WESD",
-    "WESF",
-    "EVAP",
+    "PRCP": 1e-4,
+    "SNOW": 1e-3,
+    "SNWD": 1e-3,
+    "WESD": 1e-4,
+    "WESF": 1e-4,
+    "EVAP": 1e-4,
 }
 
 
@@ -86,8 +88,7 @@ def get_station_data(station_id, element=None, start_date=None, end_date=None):
     element : str, list of str, or None, optional
         GHCN element(s) to download (e.g. 'PRCP', 'TMAX', 'TMIN').
         If None all available elements per station are downloaded.
-        Depth-like elements (e.g. PRCP, SNOW, SNWD, WESD, WESF, EVAP)
-        are converted from 0.1 mm to m.
+        The values are not converted, they have the units of the GHCN files.
         The default is None.
     start_date : str or None, optional
         start date of observations (e.g. '2020-01-01'). The default is None.
@@ -164,7 +165,7 @@ def get_obs_list_from_extent(
         GHCN element(s) to download (e.g. 'PRCP', 'TMAX', 'TMIN').
         If None all available elements per station are downloaded.
         Depth-like elements (e.g. PRCP, SNOW, SNWD, WESD, WESF, EVAP)
-        are converted from 0.1 mm to m.
+        are converted to m.
         The default is None.
     tmin : str or None, optional
         start date of observations (e.g. '2020-01-01'). The default is None.
@@ -270,10 +271,12 @@ def get_obs_list_from_extent(
             continue
 
         for element, element_data in data.groupby("element"):
-            # GHCN depth-like elements are reported in 0.1 mm. Convert to meters.
+            # GHCN depth-like elements are reported in mm or 0.1 mm. Convert to meters.
             if element in _DEPTH_ELEMENTS_TO_M:
                 element_data = element_data.copy()
-                element_data["value"] = element_data["value"] * 1e-4
+                element_data["value"] = (
+                    element_data["value"] * _DEPTH_ELEMENTS_TO_M[element]
+                )
 
             ts = (
                 element_data.set_index("date")[["value"]]

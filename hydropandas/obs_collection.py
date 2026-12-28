@@ -474,7 +474,7 @@ def read_ghcn(
         GHCN element(s) to download (e.g. 'PRCP', 'TMAX', 'TMIN').
         If None all available elements per station are downloaded.
         Depth-like elements (e.g. PRCP, SNOW, SNWD, WESD, WESF, EVAP)
-        are converted from 0.1 mm to m.
+        are converted to m.
         The default is None.
     tmin : str or None, optional
         start date of observations (e.g. '2020-01-01'). The default is None.
@@ -2625,7 +2625,7 @@ class ObsCollection(pd.DataFrame):
             GHCN element(s) to download (e.g. 'PRCP', 'TMAX', 'TMIN').
             If None all available elements per station are downloaded.
             Depth-like elements (e.g. PRCP, SNOW, SNWD, WESD, WESF, EVAP)
-            are converted from 0.1 mm to m.
+            are converted to m.
             The default is None.
         tmin : str or None, optional
             start date of observations (e.g. '2020-01-01'). The default is None.
