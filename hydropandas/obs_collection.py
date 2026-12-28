@@ -23,7 +23,11 @@ import pyproj
 
 from . import observation as obs
 from . import util
-from .serialization import HydropandasEncoder
+from .serialization import (
+    HydropandasEncoder,
+    dataframe_from_json,
+    dataframe_to_json,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -2756,7 +2760,7 @@ class ObsCollection(pd.DataFrame):
             f"{obstype=} not an observation type supported by hydropandas"
         )
 
-        df = pd.read_json(StringIO(d.pop("df")))
+        df = dataframe_from_json(d.pop("df"))
         obs_list = []
         for od in d.pop("obs_list"):
             obstype = json.load(StringIO(od))["obstype"]
@@ -3669,10 +3673,10 @@ class ObsCollection(pd.DataFrame):
         d = {k: getattr(self, k) for k in self._get_meta_attr()}
         d["obstype"] = type(self).__name__
         if self.empty:
-            d["df"] = super().to_json(date_format="iso")
+            d["df"] = dataframe_to_json(self)
             d["obs_list"] = []
         else:
-            d["df"] = super().drop(columns="obs").to_json(date_format="iso")
+            d["df"] = dataframe_to_json(super().drop(columns="obs"))
             d["obs_list"] = [o.to_json() for o in self.obs]
 
         if path is None:

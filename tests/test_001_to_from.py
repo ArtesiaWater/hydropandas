@@ -1,4 +1,5 @@
 import datetime as dt
+import json
 import os
 from pathlib import Path
 
@@ -303,6 +304,46 @@ def test_to_json():
 def test_from_json():
     oc = hpd.read_json("tests/data/test.json")
     assert len(oc) > 0
+
+
+def _obs_with_index(index, name="obs1"):
+    df = pd.DataFrame({"values": [1.5, 2.0, 3.5]}, index=pd.DatetimeIndex(index))
+    return hpd.GroundwaterObs(df, name=name, x=100.0, y=200.0)
+
+
+def test_json_obs_non_unique_index(tmp_path):
+    o = _obs_with_index(["2020-1-1", "2020-1-2", "2020-1-2"])
+
+    o.to_json(tmp_path / "obs.json")
+    o2 = hpd.read_json(tmp_path / "obs.json")
+
+    assert o2.name == o.name
+    pd.testing.assert_frame_equal(
+        pd.DataFrame(o2), pd.DataFrame(o), check_index_type=False
+    )
+
+
+def test_json_obscollection_non_unique_index(tmp_path):
+    # both the names and the measurement times contain duplicates
+    o1 = _obs_with_index(["2020-1-1", "2020-1-2", "2020-1-3"])
+    o2 = _obs_with_index(["2021-1-1", "2021-1-1", "2021-1-2"])
+    oc = hpd.ObsCollection([o1, o2])
+
+    oc.to_json(tmp_path / "oc.json")
+    oc2 = hpd.read_json(tmp_path / "oc.json")
+
+    assert list(oc2.index) == ["obs1", "obs1"]
+    assert list(oc2["x"]) == [100.0, 100.0]
+    for new, old in zip(oc2["obs"], [o1, o2]):
+        pd.testing.assert_frame_equal(
+            pd.DataFrame(new), pd.DataFrame(old), check_index_type=False
+        )
+
+
+def test_json_unique_index_format_unchanged():
+    o = _obs_with_index(["2020-1-1", "2020-1-2", "2020-1-3"])
+
+    assert json.loads(o.to_json())["obs"] == pd.DataFrame(o).to_json(date_format="iso")
 
 
 # %% Meteo

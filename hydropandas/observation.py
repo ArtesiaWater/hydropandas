@@ -29,7 +29,11 @@ from pandas._config import get_option
 from pandas.api.types import is_numeric_dtype
 from pandas.io.formats import console
 
-from .serialization import HydropandasEncoder
+from .serialization import (
+    HydropandasEncoder,
+    dataframe_from_json,
+    dataframe_to_json,
+)
 from .util import get_transformer28992
 
 logger = logging.getLogger(__name__)
@@ -539,7 +543,7 @@ class Obs(pd.DataFrame):
             closing = True
 
         d = json.load(fo)
-        d["obs"] = pd.read_json(StringIO(d["obs"]), **kwargs)
+        d["obs"] = dataframe_from_json(d["obs"], **kwargs)
 
         if closing:
             fo.close()
@@ -876,7 +880,7 @@ class Obs(pd.DataFrame):
         None
         """
         d = self.to_dict()
-        d["obs"] = super().to_json(date_format="iso")
+        d["obs"] = dataframe_to_json(self)
         if path is None:
             return json.dumps(d, cls=cls, **kwargs)
         else:
