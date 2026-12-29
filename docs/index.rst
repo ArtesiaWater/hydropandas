@@ -44,7 +44,9 @@ Export Capabilities
 
 * **geopandas** (full DataFrame compatibility)
 * **Pastas** (time series modeling)
-* **Pastastore** (bulk time series modeling)
+* **Pastastore** (bulk time series modeling). By default,
+  ``ObsCollection.to_pastastore()`` preserves locations without measurements
+  as empty observation series with their metadata.
 
 See the table of contents to get started with HydroPandas.
 

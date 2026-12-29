@@ -3743,7 +3743,8 @@ class ObsCollection(pd.DataFrame):
             The kind of series that is added to the pastastore. Use 'oseries'
             for observations and anything else for stresses.
         add_metadata : boolean, optional
-            If True metadata from the observations added to the pastastore
+            If True, export observation metadata. For kind="oseries", locations
+            without measurements are then stored with an empty time series.
         conn : pastastore.connectors or None, optional
             type of connector, if None the DictConnector is used. Default is
             None.
