@@ -6,6 +6,7 @@
 import logging
 import numbers
 
+import pandas as pd
 from tqdm import tqdm
 
 from ..observation import GroundwaterObs
@@ -106,22 +107,21 @@ def create_pastastore(
         else:
             meta = {}
 
-        if col is None:
-            use_col = o._get_first_numeric_col_name()
-        else:
-            use_col = col
-
         if o.empty:
-            logger.info(f"Did not add {o.name} to pastastore because series is empty.")
-            continue
+            if kind != "oseries" or not add_metadata:
+                logger.info(f"Did not add {o.name} to pastastore because series is empty.")
+                continue
+            # Metadata-only locations may not have a measurement column.
+            series = pd.Series(index=pd.DatetimeIndex([]), dtype=float, name=o.name)
+        else:
+            use_col = o._get_first_numeric_col_name() if col is None else col
+            series = o[use_col]
 
         if kind == "oseries":
-            pstore.conn.add_oseries(
-                o[use_col], o.name, metadata=meta, overwrite=overwrite
-            )
+            pstore.conn.add_oseries(series, o.name, metadata=meta, overwrite=overwrite)
         else:
             pstore.conn.add_stress(
-                o[use_col], o.name, kind, metadata=meta, overwrite=overwrite
+                series, o.name, kind, metadata=meta, overwrite=overwrite
             )
 
     return pstore

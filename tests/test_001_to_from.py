@@ -241,6 +241,18 @@ def test_to_pastastore():
     pstore.to_zip("test_pastastore.zip")
 
 
+def test_to_pastastore_empty_observation():
+    well = hpd.GroundwaterObs(name="empty", x=105700.0, y=427300.0)
+    oc = hpd.ObsCollection.from_list([well])
+
+    pstore = oc.to_pastastore()
+    series, metadata = pstore.get_oseries(well.name, return_metadata=True)
+    assert series.empty
+    assert isinstance(series.index, pd.DatetimeIndex)
+    assert metadata["x"] == well.x
+    assert metadata["y"] == well.y
+
+
 def test_from_pastastore():
     pstore = pst.PastaStore.from_zip(
         "test_pastastore.zip", conn=pst.DictConnector("pastas_db")
