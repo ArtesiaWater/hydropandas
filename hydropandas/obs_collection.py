@@ -283,6 +283,11 @@ def read_excel(path, meta_sheet_name="metadata"):
 
     If you don't want to lose this data consider using the `to_json` and
     `read_json` function.
+
+    Blank location, filename, source, unit and MeteoObs meteo_var cells are read
+    as empty strings. For these attributes, to_excel writes the same blank cell
+    for an empty string, None or NaN. Additional metadata retains pandas' usual
+    type inference.
     """
 
     oc = ObsCollection.from_excel(path, meta_sheet_name=meta_sheet_name)
@@ -2214,41 +2219,83 @@ class ObsCollection(pd.DataFrame):
 
         If you don't want to lose this data consider using the `to_json` and
         `read_json` function.
+
+        Blank location, filename, source, unit and MeteoObs meteo_var cells are read
+        as empty strings. For these attributes, to_excel writes the same blank cell
+        for an empty string, None or NaN. Additional metadata retains pandas' usual
+        type inference.
         """
 
-        df = pd.read_excel(path, meta_sheet_name, index_col=0)
-        obs_list, crs_set = [], set()
-        for oname, row in df.iterrows():
-            measurements = pd.read_excel(path, oname, index_col=0)
-            all_metadata = row.to_dict()
-            obsclass = getattr(obs, all_metadata.pop("obs"))
-            # get observation specific metadata
-            metadata = {
-                k: v
-                for (k, v) in all_metadata.items()
-                if k in obsclass._get_meta_attr()
-            }
-            metadata["name"] = oname
-
-            extra_meta = {
-                k: v
-                for (k, v) in all_metadata.items()
-                if k not in obsclass._get_meta_attr()
-            }
-
-            o = obsclass(measurements, meta=extra_meta, **metadata)
-            obs_list.append(o)
-            if o.crs != "":
-                crs_set.add(o.crs)
-
-        if len(crs_set) > 1:
-            raise ValueError(
-                "multiple crs values in observations, an ObsCollection can only have one crs value"
+        with pd.ExcelFile(path) as workbook:
+            df = pd.read_excel(workbook, meta_sheet_name, index_col=0)
+            # Preserve text separately so numeric and additional metadata retain
+            # pandas' normal missing-value and type inference.
+            text_columns = ("location", "filename", "source", "unit")
+            text_metadata = pd.read_excel(
+                workbook,
+                meta_sheet_name,
+                usecols=[0]
+                + [
+                    i + 1
+                    for i, column in enumerate(df.columns)
+                    if column in (*text_columns, "meteo_var")
+                ],
+                dtype=object,
+                keep_default_na=False,
             )
-        crs = next(iter(crs_set), "")
-        df = df.drop(columns=["crs"], errors="ignore")
+            # Set the index after parsing to avoid inferring numeric names.
+            if len(text_metadata.columns) > 0:
+                text_metadata = text_metadata.set_index(text_metadata.columns[0])
+                df.index = pd.Index(text_metadata.index.tolist(), name=df.index.name)
+            for column in text_columns:
+                if column in df:
+                    is_text = text_metadata[column].map(
+                        lambda value: isinstance(value, str)
+                    )
+                    df[column] = df[column].where(~is_text, text_metadata[column])
+            if "meteo_var" in df:
+                is_meteo = df["obs"].map(
+                    lambda name: issubclass(getattr(obs, name), obs.MeteoObs)
+                )
+                if is_meteo.any():
+                    is_text = text_metadata["meteo_var"].map(
+                        lambda value: isinstance(value, str)
+                    )
+                    df["meteo_var"] = df["meteo_var"].where(
+                        ~(is_meteo & is_text), text_metadata["meteo_var"]
+                    )
+            obs_list, crs_set = [], set()
+            for oname, row in df.iterrows():
+                measurements = pd.read_excel(workbook, oname, index_col=0)
+                all_metadata = row.to_dict()
+                obsclass = getattr(obs, all_metadata.pop("obs"))
+                # get observation specific metadata
+                metadata = {
+                    k: v
+                    for (k, v) in all_metadata.items()
+                    if k in obsclass._get_meta_attr()
+                }
+                metadata["name"] = oname
 
-        return cls(df, obs_list=obs_list, crs=crs)
+                extra_meta = {
+                    k: v
+                    for (k, v) in all_metadata.items()
+                    if k not in obsclass._get_meta_attr()
+                }
+
+                o = obsclass(measurements, meta=extra_meta, **metadata)
+                obs_list.append(o)
+                if o.crs != "":
+                    crs_set.add(o.crs)
+
+            if len(crs_set) > 1:
+                raise ValueError(
+                    "multiple crs values in observations, an ObsCollection can only have one crs value"
+                )
+            crs = next(iter(crs_set), "")
+            df = df.drop(columns=["crs"], errors="ignore")
+
+            return cls(df, obs_list=obs_list, crs=crs)
 
     @classmethod
     def from_dino(
